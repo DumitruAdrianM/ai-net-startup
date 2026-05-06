@@ -1,0 +1,6 @@
+@ai_net_startup_HostAddress = http://localhost:5046
+
+GET {{ai_net_startup_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
