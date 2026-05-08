@@ -1,4 +1,4 @@
-namespace LoginApi.Models
+namespace YourNamespace.Models
 {
     public class LoginRequest
     {

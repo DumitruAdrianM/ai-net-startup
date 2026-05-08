@@ -1,10 +1,9 @@
 using System.Threading.Tasks;
-using LoginApi.Models;
 
-namespace LoginApi.Services
+namespace YourNamespace.Services
 {
     public interface IUserService
     {
-        Task<User> AuthenticateAsync(string username, string password);
+        Task<User> ValidateCredentialsAsync(string username, string password);
     }
 }

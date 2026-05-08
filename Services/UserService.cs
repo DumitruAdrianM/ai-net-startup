@@ -1,23 +1,18 @@
-using LoginApi.Models;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
+using YourNamespace.Models;
 
-namespace LoginApi.Services
+namespace YourNamespace.Services
 {
     public class UserService : IUserService
     {
-        // In-memory demo user list; replace with real DB in production
-        private readonly List<(string Username, string Password, int Id)> _users = new List<(string, string, int)>
+        public async Task<User> ValidateCredentialsAsync(string username, string password)
         {
-            ("testuser", "password123", 1)
-        };
-
-        public Task<User> AuthenticateAsync(string username, string password)
-        {
-            var match = _users.FirstOrDefault(u => u.Username == username && u.Password == password);
-            if (match == default) return Task.FromResult<User>(null);
-            return Task.FromResult(new User { Id = match.Id, Username = match.Username });
+            // Replace with your actual user validation logic
+            if (username == "admin" && password == "password")
+            {
+                return new User { Id = 1, Username = "admin" };
+            }
+            return null;
         }
     }
 }
