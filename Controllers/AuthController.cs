@@ -6,55 +6,62 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
+using LoginApi.Models;
+using LoginApi.Services;
 
-namespace YourNamespace.Controllers
+namespace LoginApi.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
     {
+        private readonly IUserService _userService;
         private readonly IConfiguration _configuration;
-        public AuthController(IConfiguration configuration)
+
+        public AuthController(IUserService userService, IConfiguration configuration)
         {
+            _userService = userService;
             _configuration = configuration;
         }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
-            // Replace this stub with real user/password validation
-            if (IsValidUser(request.Username, request.Password))
+            var user = await _userService.AuthenticateAsync(request.Username, request.Password);
+            if (user == null)
             {
-                var token = GenerateJwtToken(request.Username);
-                return Ok(new { token });
+                return Unauthorized(new { error = "Invalid username or password." });
             }
-            return Unauthorized(new { error = "Invalid credentials" });
+            var token = GenerateJwtToken(user);
+            return Ok(new { token });
         }
 
-        private bool IsValidUser(string username, string password)
+        private string GenerateJwtToken(User user)
         {
-            // TODO: Replace with real validation against user store
-            return username == "demo" && password == "password";
-        }
+            var jwtSettings = _configuration.GetSection("JwtSettings");
+            var secretKey = jwtSettings.GetValue<string>("SecretKey");
+            var issuer = jwtSettings.GetValue<string>("Issuer");
+            var audience = jwtSettings.GetValue<string>("Audience");
+            var expires = DateTime.UtcNow.AddMinutes(jwtSettings.GetValue<int>("ExpiresInMinutes"));
 
-        private string GenerateJwtToken(string username)
-        {
-            var jwtSettings = _configuration.GetSection("Jwt");
-            var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]);
-            var tokenDescriptor = new SecurityTokenDescriptor
+            var claims = new[]
             {
-                Subject = new ClaimsIdentity(new Claim[]
-                {
-                    new Claim(ClaimTypes.Name, username)
-                }),
-                Expires = DateTime.UtcNow.AddHours(1),
-                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature),
-                Issuer = jwtSettings["Issuer"],
-                Audience = jwtSettings["Audience"]
+                new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+                new Claim(JwtRegisteredClaimNames.UniqueName, user.Username)
             };
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var token = tokenHandler.CreateToken(tokenDescriptor);
-            return tokenHandler.WriteToken(token);
+
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+            var token = new JwtSecurityToken(
+                issuer: issuer,
+                audience: audience,
+                claims: claims,
+                expires: expires,
+                signingCredentials: creds
+            );
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
         }
     }
 }
