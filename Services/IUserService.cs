@@ -1,9 +1,10 @@
 using System.Threading.Tasks;
+using YourNamespace.Models;
 
 namespace YourNamespace.Services
 {
     public interface IUserService
     {
-        Task<User> ValidateCredentialsAsync(string username, string password);
+        Task<User> ValidateUserCredentialsAsync(string username, string password);
     }
 }

@@ -4,6 +4,6 @@ namespace YourNamespace.Models
     {
         public int Id { get; set; }
         public string Username { get; set; }
-        // Add additional properties if necessary
+        public string PasswordHash { get; set; }
     }
 }
