@@ -1,8 +1,14 @@
+using ai_net_startup;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+// Auth services
+builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
+builder.Services.AddSingleton<IUserService, InMemoryUserService>();
 
 var app = builder.Build();
 
@@ -13,6 +19,20 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Auth endpoint
+app.MapPost("/api/login", (LoginRequest request, IJwtTokenService jwt, IUserService users) =>
+{
+    var user = users.ValidateCredentials(request.Username, request.Password);
+    if (user is null)
+    {
+        return Results.Unauthorized();
+    }
+
+    var token = jwt.GenerateToken(user);
+    return Results.Ok(new LoginResponse(token));
+})
+.WithName("Login");
 
 var summaries = new[]
 {
