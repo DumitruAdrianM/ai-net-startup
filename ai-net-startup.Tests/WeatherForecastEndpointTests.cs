@@ -6,7 +6,7 @@ namespace ai_net_startup.Tests;
 
 /// <summary>
 /// Smoke test for the integration testing setup. Verifies that
-/// WebApplicationFactory&lt;Program&gt; can spin up the API in-memory and
+/// WebApplicationFactory<Program> can spin up the API in-memory and
 /// receive an HTTP request against the default WeatherForecast endpoint.
 /// If this fails, integration tests AI generates won't work either.
 /// </summary>
