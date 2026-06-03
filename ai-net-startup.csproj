@@ -11,9 +11,4 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.4" />
   </ItemGroup>
 
-  <!-- Exclude test sources under the project directory from this web project build -->
-  <ItemGroup>
-    <Compile Remove="ai-net-startup.Tests\**\*.cs" />
-  </ItemGroup>
-
 </Project>
