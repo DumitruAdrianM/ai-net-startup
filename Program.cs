@@ -1,8 +1,41 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+// JWT Authentication configuration
+const string JwtIssuer = "ai-net-startup";
+const string JwtAudience = "ai-net-startup-clients";
+const string JwtSecretKey = "super_secret_dev_key_please_change_12345"; // demo key only
+
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateIssuerSigningKey = true,
+            // Keep lifetime validation off for simplicity in this sample
+            ValidateLifetime = false,
+            ValidIssuer = JwtIssuer,
+            ValidAudience = JwtAudience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JwtSecretKey))
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -13,6 +46,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 var summaries = new[]
 {
@@ -32,6 +68,13 @@ app.MapGet("/weatherforecast", () =>
     return forecast;
 })
 .WithName("GetWeatherForecast");
+
+// Protected endpoint - requires valid JWT token
+app.MapGet("/secure/ping", (ClaimsPrincipal user) =>
+{
+    var name = user.Identity?.Name ?? "unknown";
+    return Results.Ok(new { message = "pong", user = name });
+}).RequireAuthorization();
 
 app.Run();
 
