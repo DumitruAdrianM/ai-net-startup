@@ -1,7 +1,8 @@
+using ai_net_startup;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -12,7 +13,28 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+// Health endpoint for integration testing
+app.MapGet("/health", () => Results.Json(new { Status = "ok" }));
+
+// Login endpoint: validates credentials and returns a signed JWT
+app.MapPost("/api/login", (LoginRequest request) =>
+{
+    if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
+    {
+        return Results.BadRequest(new ErrorResponse("invalid_request"));
+    }
+
+    if (!InMemoryUserStore.ValidateCredentials(request.Username, request.Password))
+    {
+        return Results.Json(new ErrorResponse("invalid_credentials"), statusCode: StatusCodes.Status401Unauthorized);
+    }
+
+    var (token, expiresAt) = TokenService.GenerateToken(
+        subject: request.Username,
+        lifetime: TimeSpan.FromHours(1));
+
+    return Results.Ok(new LoginResponse(token, "Bearer", expiresAt));
+});
 
 var summaries = new[]
 {
@@ -39,3 +61,5 @@ record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
 {
     public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
 }
+
+public partial class Program { }
