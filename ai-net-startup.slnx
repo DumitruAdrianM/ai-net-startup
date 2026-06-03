@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ai-net-startup.csproj" />
+  <Project Path="ai-net-startup.Tests/ai-net-startup.Tests.csproj" />
+</Solution>

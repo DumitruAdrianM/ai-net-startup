@@ -11,4 +11,14 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.4" />
   </ItemGroup>
 
+  <!-- Exclude the test project's source from the Web SDK's default '**/*.cs' glob.
+       Without this, files under ai-net-startup.Tests\ get compiled twice and the
+       main project complains about Xunit etc. not being referenced. -->
+  <ItemGroup>
+    <Compile Remove="ai-net-startup.Tests\**" />
+    <Content Remove="ai-net-startup.Tests\**" />
+    <None Remove="ai-net-startup.Tests\**" />
+    <EmbeddedResource Remove="ai-net-startup.Tests\**" />
+  </ItemGroup>
+
 </Project>
